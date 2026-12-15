@@ -468,8 +468,8 @@ def _finish(fdoc, el, material=None, subcategory=None, material_param=None):
             raise ValueError("this element has no subcategory (a void?)")
         ps.Set(sub.Id)
     p = el.get_Parameter(BuiltInParameter.MATERIAL_ID_PARAM)
-    if p is None and material_param:
-        raise ValueError("this element has no material (a void?): no association possible")
+    if p is None and (material_param or material):
+        raise ValueError("this element has no material (a void?): neither a material nor a material parameter can be set")
     if material_param:
         fp = fdoc.FamilyManager.get_Parameter(str(material_param))
         if fp is None:
@@ -671,8 +671,6 @@ def measure_element(el, detail="Fine"):
                     radii.add(round(f.get_Radius(0).GetLength() * 304.8, 1))
                 except Exception:
                     pass
-    meshes = 0
-
     def _walk(g):
         n = 0
         if g is None:
@@ -866,6 +864,11 @@ def export_png(doc, view, path_no_ext, px=1600):
     from System import DateTime
     from System.Collections.Generic import List
     from System.IO import Directory, File, Path
+    if path_no_ext.lower().endswith(".png"):
+        path_no_ext = path_no_ext[:-4]
+    if not Path.IsPathRooted(path_no_ext):
+        raise ValueError("export_png: an absolute path (with its folder) is required, got %r" % path_no_ext)
+    Directory.CreateDirectory(Path.GetDirectoryName(path_no_ext))
     t0 = DateTime.UtcNow.AddSeconds(-1).Ticks
     opts = ImageExportOptions()
     opts.ExportRange = ExportRange.SetOfViews

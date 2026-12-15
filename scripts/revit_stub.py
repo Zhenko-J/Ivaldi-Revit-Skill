@@ -3,8 +3,12 @@
 # It is deliberately strict where Revit is: no operators on XYZ (pythonnet does not always bind them),
 # creation and Regenerate forbidden outside a transaction, simulated commit failures.
 # It does not prove that Revit will accept the geometry (see pitfalls.md).
+import fnmatch
+import io
 import math
+import os
 import sys
+import time
 import types
 
 FT = 304.8
@@ -412,17 +416,59 @@ class _List(object):
     def __getitem__(self, t): return lambda it=(): list(it)
 
 
+
+class _ImageEnum(object):
+    def __getattr__(self, k): return k
+
+
+ExportRange = ImageFileType = ImageResolution = ZoomFitType = _ImageEnum()
+
+
+class ImageExportOptions(object):
+    def __init__(self): self.views = None
+
+    def SetViewsAndSheets(self, ids):
+        if not isinstance(ids, list):
+            raise TypeError("SetViewsAndSheets expects a typed .NET list")
+        self.views = ids
+
+
+def _export_image(self, opts):
+    """Like Revit: writes <FilePath> - <view name>.png."""
+    path = opts.FilePath + " - 3D View - {3D}.png"
+    io.open(path, "wb").write(b"png")
+    self.log.append(("ExportImage", path))
+
+
+class _Now(object):
+    """DateTime.UtcNow.AddSeconds(s).Ticks, on the same clock as the fake File.GetLastWriteTimeUtc."""
+
+    def AddSeconds(self, s): return types.SimpleNamespace(Ticks=int((time.time() + s) * 1e7))
+
+
 def install():
     """Installs the fake Autodesk.Revit.DB and System modules (do it before running the pasted blocks)."""
     db = types.ModuleType("Autodesk.Revit.DB")
     for k, v in globals().items():
-        if not k.startswith("_") and k not in ("install", "math", "sys", "types", "FT"):
+        if not k.startswith("_") and k not in ("install", "math", "sys", "types", "FT", "io", "os", "time", "fnmatch"):
             setattr(db, k, v)
     db.__all__ = [k for k in dir(db) if not k.startswith("_")]
     root, revit = types.ModuleType("Autodesk"), types.ModuleType("Autodesk.Revit")
     root.Revit, revit.DB = revit, db
     system = types.ModuleType("System")
     system.Guid = types.SimpleNamespace(NewGuid=lambda: "0f0f0f0f-1111-2222-3333-444455556666")
+    system.DateTime = types.SimpleNamespace(UtcNow=_Now())
+    sio = types.ModuleType("System.IO")
+    sio.Path = types.SimpleNamespace(IsPathRooted=os.path.isabs, GetDirectoryName=os.path.dirname,
+                                     GetFileName=os.path.basename)
+    sio.Directory = types.SimpleNamespace(
+        CreateDirectory=lambda d: os.makedirs(d, exist_ok=True),
+        GetFiles=lambda d, pat, *a: [os.path.join(d, f) for f in os.listdir(d) if fnmatch.fnmatch(f, pat)])
+    sio.File = types.SimpleNamespace(GetLastWriteTimeUtc=lambda f: types.SimpleNamespace(
+        Ticks=int(os.path.getmtime(f) * 1e7)))
+    sio.SearchOption = types.SimpleNamespace(AllDirectories="all")
+    system.IO = sio
+    sys.modules["System.IO"] = sio
     gen = types.ModuleType("System.Collections.Generic")
     gen.List = _List()
     coll = types.ModuleType("System.Collections")

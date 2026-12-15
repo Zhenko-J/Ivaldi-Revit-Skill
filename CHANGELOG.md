@@ -1,5 +1,13 @@
 # Changelog — ivaldi-revit-skill (formerly rift-ivaldi, formerly rift-formes-complexes)
 
+## 0.3.1 — 2026-12-15
+- `_finish`: `material=` on a void now raises a clear error (before: silently ignored), like `material_param=`.
+- `export_png`: an absolute path is required (clear message instead of a .NET error), a trailing `.png` is stripped,
+  the folder is created.
+- `measure_element`: dead line removed.
+- Fake Revit module: image export, `System.IO` and `DateTime` simulated; 3 checks added (relative path refused, export
+  returned, material on a void refused).
+
 ## 0.3.0 — 2026-12-15
 - **Independent of the MCP server** (user's request): works with any server that runs Python in
   Revit (RIFT, pyRevit, "execute code" servers, Dynamo, RevitPythonShell).

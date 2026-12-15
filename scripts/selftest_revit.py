@@ -8,6 +8,7 @@ import math
 import os
 import re
 import sys
+import types
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -222,6 +223,18 @@ proj.add(R.Family(proj, "Tabletop R50"))
 raises("family with the same name: no reload without overwrite", lambda: D["load_family"](fam, proj), "overwrite=True")
 D["load_family"](fam, proj, overwrite=True)
 ok("overwrite=True passed to the callback", [x for x in fam.log if x[0] == "LoadFamily"][-1][1] is True)
+
+# 8. Image export and material on a void
+import tempfile
+tmp = tempfile.mkdtemp()
+doc = R.FamilyDocument()
+doc.ExportImage = types.MethodType(R._export_image, doc)
+raises("export_png refuses a relative path", lambda: D["export_png"](doc, R.Element(doc), "capture"), "absolute path")
+out = D["export_png"](doc, R.Element(doc), os.path.join(tmp, "sub", "capture.png"))
+ok("export_png: .png stripped, folder created, file returned", os.path.isfile(out) and out.startswith(os.path.join(tmp, "sub", "capture - ")))
+fdoc.IsModifiable = True
+raises("material on a void refused", lambda: S["extrude"](fdoc, S["rect"](0, 0, 9, 9), 1, solid=False, material="Wood - Oak"),
+       "has no material")
 
 print("\n%s" % ("ALL OK (Revit blocks)" if not fails else "FAILURES: %s" % ", ".join(fails)))
 sys.exit(1 if fails else 0)
