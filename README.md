@@ -6,8 +6,10 @@ fillets, chamfers, holes, revolutions, bent sweeps, shaped legs — and **measur
 It works with **any Revit MCP server that runs Python in Revit** with the Revit API loaded: RIFT, pyRevit,
 "execute code" servers, Dynamo Python nodes, RevitPythonShell. The helpers use the Revit API only.
 
-> Status: **experimental**. The pure geometry and the Revit calls are tested outside Revit (see Tests). The skill has
-> not yet been run inside Revit with every server: run the smoke test (eval 1) first on your machine.
+> Status: **working**. The skill is used for real family work: filleted and chamfered plates, drilled parts,
+> revolutions, bent sweeps. Known limit: complex free-form geometry is still a weak spot. The pure geometry and the
+> Revit calls are also tested outside Revit (see Tests). With a server you have not used it with before, run the smoke
+> test (eval 1) first.
 
 ## Why
 

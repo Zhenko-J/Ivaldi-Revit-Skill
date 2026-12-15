@@ -6,7 +6,7 @@ description: >-
   armchair lighter", an off-the-shelf object seen in an image, "1200 × 600 top with R50 corners". Not for custom
   joinery (designed for the site).
 version: 0.3.1
-status: experimental
+status: active
 scope: domain:revit-mcp
 compatible_agents: []
 ---
