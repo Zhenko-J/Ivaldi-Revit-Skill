@@ -1,5 +1,10 @@
 # Changelog — ivaldi-revit-skill (formerly rift-ivaldi, formerly rift-formes-complexes)
 
+## 0.3.2 — 2026-12-15
+- Status: no longer **experimental** (user's decision). `SKILL.md`: `status: active`. `README.md`: status note
+  rewritten (working; known limit: complex free-form geometry; smoke test advised with a server not used before).
+- No change to the scripts, references or evals.
+
 ## 0.3.1 — 2026-12-15
 - `_finish`: `material=` on a void now raises a clear error (before: silently ignored), like `material_param=`.
 - `export_png`: an absolute path is required (clear message instead of a .NET error), a trailing `.png` is stripped,

@@ -5,7 +5,7 @@ description: >-
   through a Revit API script, with any MCP server that runs Python inside Revit (RIFT, pyRevit…). On "make this
   armchair lighter", an off-the-shelf object seen in an image, "1200 × 600 top with R50 corners". Not for custom
   joinery (designed for the site).
-version: 0.3.1
+version: 0.3.2
 status: active
 scope: domain:revit-mcp
 compatible_agents: []
